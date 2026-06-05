@@ -1,0 +1,53 @@
+PROFESSIONAL RESUME
+
+John Smith
+Email: john.smith@email.com | Phone: (555) 123-4567 | LinkedIn: linkedin.com/in/johnsmith
+
+PROFESSIONAL SUMMARY
+Experienced Full Stack Developer with 6 years of expertise in building scalable web applications using modern technologies. Strong background in React, Node.js, and cloud deployment. Proven track record of leading development teams and delivering projects on time.
+
+CORE SKILLS
+- Frontend: React.js, Vue.js, Angular, HTML5, CSS3, JavaScript (ES6+), TypeScript
+- Backend: Node.js, Express.js, Python, Django, RESTful APIs
+- Databases: MongoDB, PostgreSQL, MySQL, SQLite
+- Tools & Platforms: Git, Docker, AWS, GCP, Linux, Webpack
+- Soft Skills: Team Leadership, Project Management, Agile/Scrum, Problem Solving
+
+PROFESSIONAL EXPERIENCE
+
+Senior Full Stack Developer | TechCorp Solutions | 2022 - Present
+- Led development of customer portal using React and Node.js serving 10,000+ users
+- Implemented microservices architecture reducing API response time by 40%
+- Mentored team of 5 junior developers, improving code quality by 35%
+- Designed and deployed CI/CD pipelines using GitHub Actions and Docker
+
+Full Stack Developer | WebPro Inc. | 2019 - 2022
+- Developed e-commerce platform using MERN stack processing $2M+ annual transactions
+- Created RESTful APIs and optimized database queries improving performance by 50%
+- Collaborated with cross-functional teams including design and product
+- Implemented real-time features using WebSocket technology
+
+Junior Developer | StartupHub | 2018 - 2019
+- Built responsive websites using React and Bootstrap
+- Fixed bugs and improved code maintainability
+- Participated in code reviews and learned industry best practices
+
+EDUCATION
+
+Bachelor of Science in Computer Science
+State University | 2018
+GPA: 3.8/4.0 | Honors: Cum Laude
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect (2021)
+- Google Cloud Professional Developer (2020)
+
+PROJECTS
+- AI Chatbot Platform: Built full-stack chatbot application with RAG capabilities
+- Analytics Dashboard: Created real-time data visualization platform using React and D3.js
+- Mobile App Backend: Developed Node.js API serving 500k+ requests daily
+
+LANGUAGES
+- English (Native)
+- Spanish (Fluent)
+- French (Conversational)

@@ -1,0 +1,112 @@
+PRODUCT DOCUMENTATION - AI CHATBOT SYSTEM
+
+Overview
+The AI Chatbot System is a cutting-edge conversational AI platform powered by Google's Gemini 2.5 Flash model. It provides intelligent responses to user queries while leveraging a Retrieval-Augmented Generation (RAG) system for document-based knowledge retrieval.
+
+Features
+1. Intelligent Conversations: Natural language processing with advanced understanding
+2. Document Upload: Support for PDFs, text files, and images
+3. RAG Integration: Retrieve information from uploaded documents
+4. Multi-turn Conversations: Maintain context across multiple exchanges
+5. User Authentication: Secure login with email verification
+6. Chat History: Store and retrieve past conversations
+
+System Architecture
+
+Frontend
+- Built with React.js
+- Responsive design supporting desktop and mobile
+- Real-time message updates
+- File upload with progress tracking
+- Document management UI
+
+Backend
+- Express.js server running on port 3002
+- SQLite database for persistent storage
+- JWT authentication
+- RESTful API endpoints
+- RAG engine for semantic search
+
+Database Schema
+Users Table: Stores user information and credentials
+Chats Table: Maintains conversation threads
+Messages Table: Stores individual messages
+Document Chunks Table: Stores processed documents with embeddings
+
+API Endpoints
+
+Authentication
+POST /api/auth/register - Create new account
+POST /api/auth/login - User login
+POST /api/auth/verify - Email verification
+
+Chats
+GET /api/chats - List all user chats
+POST /api/chats - Create new chat
+PATCH /api/chats/{id} - Update chat title
+DELETE /api/chats/{id} - Delete chat
+
+Messages
+GET /api/messages/{chatId} - Get chat messages
+POST /api/messages/{chatId} - Send new message
+
+Documents (RAG)
+POST /api/documents/upload - Upload document
+GET /api/documents/list - List documents
+DELETE /api/documents/{name} - Delete document
+DELETE /api/documents/clear/all - Clear all documents
+
+Technical Specifications
+- Server Runtime: Node.js v16+
+- Frontend Framework: React 18+
+- Database: SQLite3
+- API Standard: RESTful
+- Authentication: JWT
+- File Upload: 50MB max per file
+- Supported Formats: PDF, TXT, JPG, PNG, WEBP, GIF
+
+Embedding & RAG
+- Embedding Model: all-MiniLM-L6-v2 (384 dimensions)
+- Chunk Size: 500 characters
+- Overlap: 100 characters
+- Search Algorithm: Cosine Similarity
+- Top K Results: 3 chunks per query
+
+Performance Metrics
+- Average API Response Time: <200ms
+- Document Upload Time: 1-5 seconds
+- Embedding Generation: 50-100ms per chunk
+- Search Latency: <100ms
+
+Security Features
+- Password hashing with bcryptjs
+- JWT token-based authentication
+- CORS protection
+- User data isolation
+- File type validation
+- File size limits
+
+Installation Requirements
+- Node.js 16 or higher
+- npm 8 or higher
+- 500MB RAM minimum
+- 1GB free disk space
+- Internet connection for API calls
+
+Configuration
+Environment Variables:
+GEMINI_API_KEY - Google Generative AI API key
+JWT_SECRET - Secret key for JWT signing
+PORT - Server port (default: 3002)
+SMTP_HOST - Email server host (optional)
+
+Troubleshooting
+Common Issues:
+1. Port already in use - Change PORT in .env
+2. API key invalid - Verify GEMINI_API_KEY
+3. Database locked - Restart server
+4. File upload fails - Check file size and type
+5. RAG not working - Verify documents uploaded
+
+Support
+For technical support, refer to documentation or contact development team.

@@ -122,11 +122,51 @@ export const api = {
     return handleResponse(res);
   },
 
-  async sendMessage(chatId, content) {
+  async sendMessage(chatId, content, useRag = true) {
     const res = await fetch(`${BASE_URL}/messages/${chatId}`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, useRag }),
+    });
+    return handleResponse(res);
+  },
+
+  // Documents API (RAG)
+  async uploadDocument(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${BASE_URL}/documents/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+    return handleResponse(res);
+  },
+
+  async getDocuments() {
+    const res = await fetch(`${BASE_URL}/documents/list`, {
+      method: 'GET',
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  async deleteDocument(documentName) {
+    const res = await fetch(`${BASE_URL}/documents/${encodeURIComponent(documentName)}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  async clearAllDocuments() {
+    const res = await fetch(`${BASE_URL}/documents/clear/all`, {
+      method: 'DELETE',
+      headers: getHeaders(),
     });
     return handleResponse(res);
   },

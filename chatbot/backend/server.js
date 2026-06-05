@@ -4,6 +4,7 @@ import 'dotenv/config';
 import authRouter from './routes/auth.js';
 import chatsRouter from './routes/chats.js';
 import messagesRouter from './routes/messages.js';
+import documentsRouter from './routes/documents.js';
 
 const app = express();
 const PORT = process.env.PORT || 3002; // Backend runs on 3002 as configured in .env
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/chats', chatsRouter);
 app.use('/api/messages', messagesRouter);
+app.use('/api/documents', documentsRouter);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

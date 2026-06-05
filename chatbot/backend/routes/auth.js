@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
-import db from '../db.js';
+import { database as db } from '../db.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'chatbot-super-secret-key-12345!';
@@ -79,7 +79,7 @@ router.post('/register', async (req, res) => {
 
   try {
     // Check if user already exists
-    const existingUser = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
+    const existingUser = await db.get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
     if (existingUser) {
       return res.status(400).json({ error: 'An account with this email already exists' });
     }
@@ -89,10 +89,10 @@ router.post('/register', async (req, res) => {
     const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // Store user
-    db.prepare(`
+    await db.run(`
       INSERT INTO users (id, name, email, password, is_verified, verification_code, verification_expires)
       VALUES (?, ?, ?, ?, 0, ?, datetime('now', '+1 hour'))
-    `).run(id, name, email.toLowerCase(), hashedPassword, verificationCode);
+    `, [id, name, email.toLowerCase(), hashedPassword, verificationCode]);
 
     // Send email or log code
     await sendVerificationEmail(email, name, verificationCode);
@@ -108,7 +108,7 @@ router.post('/register', async (req, res) => {
 });
 
 // 2. Email Verification
-router.post('/verify', (req, res) => {
+router.post('/verify', async (req, res) => {
   const { email, code } = req.body;
 
   if (!email?.trim() || !code?.trim()) {
@@ -116,7 +116,7 @@ router.post('/verify', (req, res) => {
   }
 
   try {
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
     if (!user) {
       return res.status(404).json({ error: 'Account not found' });
     }
@@ -129,21 +129,25 @@ router.post('/verify', (req, res) => {
       return res.status(400).json({ error: 'Invalid verification code' });
     }
 
-    // Check expiration (compare SQLite date with current time in UTC)
-    const isExpired = db.prepare(`
-      SELECT 1 WHERE datetime('now') > ?
-    `).get(user.verification_expires);
-
-    if (isExpired) {
+    // Check expiration
+    // SQLite datetime('now') is in UTC, so append 'Z' to parse it correctly as UTC.
+    const expiresAt = new Date(user.verification_expires + 'Z');
+    const now = new Date();
+    
+    // Allow a small grace period for slow connections (e.g., 5 mins)
+    const GRACE_MS = 5 * 60 * 1000;
+    
+    if (now.getTime() > expiresAt.getTime() + GRACE_MS) {
       return res.status(400).json({ error: 'Verification code has expired. Please request a new one.' });
     }
 
+
     // Verify user
-    db.prepare(`
+    await db.run(`
       UPDATE users 
       SET is_verified = 1, verification_code = NULL, verification_expires = NULL 
       WHERE id = ?
-    `).run(user.id);
+    `, [user.id]);
 
     res.json({ message: 'Email verified successfully! You can now log in.' });
   } catch (error) {
@@ -153,7 +157,7 @@ router.post('/verify', (req, res) => {
 });
 
 // 3. User Login
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   const { email, password } = req.body;
 
   if (!email?.trim() || !password?.trim()) {
@@ -161,7 +165,7 @@ router.post('/login', (req, res) => {
   }
 
   try {
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
     if (!user) {
       return res.status(400).json({ error: 'Invalid email or password' });
     }
@@ -208,7 +212,7 @@ router.post('/resend-verification', async (req, res) => {
   }
 
   try {
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
     if (!user) {
       return res.status(404).json({ error: 'Account not found' });
     }
@@ -220,11 +224,11 @@ router.post('/resend-verification', async (req, res) => {
     const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // Update code and expiry
-    db.prepare(`
+    await db.run(`
       UPDATE users 
       SET verification_code = ?, verification_expires = datetime('now', '+1 hour') 
       WHERE id = ?
-    `).run(verificationCode, user.id);
+    `, [verificationCode, user.id]);
 
     await sendVerificationEmail(user.email, user.name, verificationCode);
 

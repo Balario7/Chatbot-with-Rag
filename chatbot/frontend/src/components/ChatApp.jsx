@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import DocumentUpload from './DocumentUpload';
+import DocumentsPanel from './DocumentsPanel';
 
 export default function ChatApp() {
   const { user, logout } = useAuth();
@@ -27,6 +29,11 @@ export default function ChatApp() {
 
   // Copy Feedback State
   const [copyFeedback, setCopyFeedback] = useState({}); // { [index]: boolean }
+
+  // Document Upload State
+  const [documentsRefresh, setDocumentsRefresh] = useState(0);
+  const [uploadError, setUploadError] = useState(null);
+  const [useRagDefault, setUseRagDefault] = useState(true);
 
   // Refs
   const messagesEndRef = useRef(null);
@@ -137,7 +144,7 @@ export default function ChatApp() {
       setMessages((prev) => [...prev, tempUserMsg]);
 
       // 3. Send to API
-      const response = await api.sendMessage(chatId, text);
+      const response = await api.sendMessage(chatId, text, useRagDefault);
 
       // 4. Update messages with formal DB entries
       setMessages((prev) => {
@@ -592,6 +599,71 @@ export default function ChatApp() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             New Chat
           </button>
+
+          {/* RAG Document Upload */}
+          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <DocumentUpload
+              onDocumentAdded={() => {
+                setDocumentsRefresh(prev => prev + 1);
+                setUploadError(null);
+              }}
+              onError={(error) => {
+                setUploadError(error);
+                setTimeout(() => setUploadError(null), 5000);
+              }}
+            />
+            
+            {uploadError && (
+              <div style={{
+                marginTop: '10px',
+                padding: '8px 10px',
+                backgroundColor: '#ffebee',
+                borderLeft: '3px solid #f44336',
+                borderRadius: '4px',
+                fontSize: '12px',
+                color: '#c62828'
+              }}>
+                {uploadError}
+              </div>
+            )}
+
+            {/* Use RAG Toggle */}
+            <div style={{
+              marginTop: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 0',
+              borderTop: '1px solid rgba(255,255,255,0.1)',
+              paddingTop: '12px'
+            }}>
+              <label style={{
+                fontSize: '13px',
+                color: 'rgba(255,255,255,0.9)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                cursor: 'pointer'
+              }}>
+                <input
+                  type="checkbox"
+                  checked={useRagDefault}
+                  onChange={(e) => setUseRagDefault(e.target.checked)}
+                  style={{ cursor: 'pointer' }}
+                />
+                <span>🔍 Use RAG</span>
+              </label>
+            </div>
+
+            {/* Documents Panel */}
+            <DocumentsPanel
+              refreshTrigger={documentsRefresh}
+              onError={(error) => {
+                setUploadError(error);
+                setTimeout(() => setUploadError(null), 5000);
+              }}
+            />
+          </div>
         </div>
 
         {/* Chat History List */}
